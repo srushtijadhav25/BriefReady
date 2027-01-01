@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BriefReady — Quote-Verified Project Brief Review</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: #1e293b;
+            --panel-2: #111827;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --green: #22c55e;
+            --green-bg: rgba(34, 197, 94, 0.18);
+            --yellow: #eab308;
+            --yellow-bg: rgba(234, 179, 8, 0.18);
+            --red: #ef4444;
+            --red-bg: rgba(239, 68, 68, 0.18);
+            --accent: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: var(--panel-2);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 1.35rem;
+            color: var(--accent);
+        }
+
+        .brand p {
+            margin: 2px 0 0;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .presets {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .presets span {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        button {
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: 0.15s;
+        }
+
+        button:hover {
+            border-color: var(--accent);
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+            font-weight: 700;
+        }
+
+        button.primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+            padding: 20px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        .helper {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            background: var(--panel-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: 2px solid var(--accent);
+            border-color: transparent;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .error-box {
+            background: var(--red-bg);
+            border: 1px solid var(--red);
+            color: #fecaca;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            display: none;
+        }
+
+        .highlighted-box {
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            white-space: pre-wrap;
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
+
+        .hl-confirmed {
+            background: var(--green-bg);
+            border-bottom: 2px solid var(--green);
+            padding: 1px 3px;
+            border-radius: 4px;
+        }
+
+        .hl-unclear {
+            background: var(--yellow-bg);
+            border-bottom: 2px solid var(--yellow);
+            padding: 1px 3px;
+            border-radius: 4px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            font-size: 0.8rem;
+            color: var(--muted);
+            flex-wrap: wrap;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+        }
+
+        .item-row {
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .badge.Confirmed {
+            background: var(--green-bg);
+            color: var(--green);
+            border: 1px solid var(--green);
+        }
+
+        .badge.Unclear {
+            background: var(--yellow-bg);
+            color: var(--yellow);
+            border: 1px solid var(--yellow);
+        }
+
+        .badge.Missing {
+            background: var(--red-bg);
+            color: var(--red);
+            border: 1px solid var(--red);
+        }
+
+        .badge.Blocker {
+            background: var(--red-bg);
+            color: var(--red);
+            border: 1px solid var(--red);
+        }
+
+        .badge.Clarification {
+            background: var(--yellow-bg);
+            color: var(--yellow);
+            border: 1px solid var(--yellow);
+        }
+
+        .quote-line {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .editable-input {
+            width: 100%;
+            background: #0f172a;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 0.88rem;
+            margin-top: 4px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .stat-pill {
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--green);
+            color: #0f172a;
+            font-weight: 700;
+            padding: 10px 16px;
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <h1>BriefReady</h1>
+            <p>Paste a messy client message. Get a quote-verified brief & client questions — zero guesswork.</p>
+        </div>
+        <div class="presets">
+            <span>Try a sample:</span>
+            <button onclick="loadPreset('vague')">Vague WhatsApp</button>
+            <button onclick="loadPreset('contradictory')">Contradictory Email</button>
+            <button onclick="loadPreset('detailed')">Detailed Brief</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- LEFT PANEL -->
+        <section class="card">
+            <h2>1. Client Project Request</h2>
+            <p class="helper">Paste an email, WhatsApp message, or chat note below, then click <strong>Analyze
+                    Request</strong>.</p>
+            <textarea id="requestInput"
+                placeholder="Example: Hey! We need a clean website for our new bakery with a WhatsApp order button. Keep it super simple and modern. Need it live ASAP before the weekend rush."></textarea>
+            <div class="actions">
+                <button id="analyzeBtn" class="primary" onclick="analyzeRequest()">Analyze Request</button>
+                <button onclick="clearAll()">Clear</button>
+            </div>
+            <div id="errorBox" class="error-box"></div>
+
+            <div id="traceSection" class="hidden">
+                <h2>Original Wording (Highlighted)</h2>
+                <div class="legend">
+                    <span><span class="dot" style="background:var(--green)"></span>Confirmed Quote</span>
+                    <span><span class="dot" style="background:var(--yellow)"></span>Unclear / Vague Term</span>
+                </div>
+                <div id="highlightedText" class="highlighted-box"></div>
+                <div id="vagueChips" class="helper"></div>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL -->
+        <section class="card">
+            <div class="tabs">
+                <button id="tabBriefBtn" class="tab active" onclick="switchTab('brief')">2. Editable Brief &
+                    Checklist</button>
+                <button id="tabQuestionsBtn" class="tab" onclick="switchTab('questions')">3. Client Questions</button>
+            </div>
+
+            <div id="emptyState" class="empty-state">
+                <strong>No brief generated yet.</strong><br />
+                Paste a client message on the left or click one of the sample buttons above to see how BriefReady audits
+                requirements without guessing.
+            </div>
+
+            <!-- TAB 1: BRIEF -->
+            <div id="briefTab" class="hidden">
+                <div class="stats-bar" id="statsBar"></div>
+                <div class="actions" style="margin: 12px 0;">
+                    <button class="primary" onclick="copyBrief()">Copy Editable Brief</button>
+                </div>
+                <div id="itemsContainer"></div>
+
+                <h2 style="margin-top: 16px;">Confirmed Deliverables Checklist</h2>
+                <p class="helper">Only explicitly confirmed deliverables appear here. Edit as needed before copying.</p>
+                <textarea id="checklistBox" style="min-height: 90px; margin-top: 8px;"></textarea>
+            </div>
+
+            <!-- TAB 2: QUESTIONS -->
+            <div id="questionsTab" class="hidden">
+                <p class="helper">Prioritized questions to send back to your client before quoting or starting work.</p>
+                <div class="actions" style="margin: 12px 0;">
+                    <button class="primary" onclick="copyQuestions()">Copy Message for Client</button>
+                </div>
+                <div id="questionsContainer"></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast">Copied to clipboard!</div>
+
+    <script>
+        const PRESETS = {
+            vague: "Hey! We need a clean website for our new bakery with a WhatsApp order button. Keep it super simple and modern. Need it live ASAP before the weekend rush.",
+            contradictory: "Hi team, we want a full e-commerce store with user login, Razorpay checkout, admin dashboard, and custom animations. Budget is Rs 5,000 max and we need it completely finished by this Friday. Keep it basic.",
+            detailed: "We need a 3-page portfolio website (Home, Projects, Contact) for our architecture studio. We will provide all copy and high-res photos by Monday. Target launch date is January 20, 2027. Budget is Rs 25,000. Contact form should send inquiries to hello@studio.in."
+        };
+
+        let currentData = null;
+
+        function loadPreset(key) {
+            document.getElementById("requestInput").value = PRESETS[key];
+            hideError();
+        }
+
+        function clearAll() {
+            document.getElementById("requestInput").value = "";
+            currentData = null;
+            hideError();
+            document.getElementById("traceSection").classList.add("hidden");
+            document.getElementById("briefTab").classList.add("hidden");
+            document.getElementById("questionsTab").classList.add("hidden");
+            document.getElementById("emptyState").classList.remove("hidden");
+        }
+
+        function showError(msg) {
+            const box = document.getElementById("errorBox");
+            box.textContent = msg;
+            box.style.display = "block";
+        }
+
+        function hideError() {
+            document.getElementById("errorBox").style.display = "none";
+        }
+
+        function switchTab(tab) {
+            document.getElementById("tabBriefBtn").classList.toggle("active", tab === "brief");
+            document.getElementById("tabQuestionsBtn").classList.toggle("active", tab === "questions");
+            if (!currentData) return;
+            document.getElementById("briefTab").classList.toggle("hidden", tab !== "brief");
+            document.getElementById("questionsTab").classList.toggle("hidden", tab !== "questions");
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function buildHighlightedHtml(text, items, vagueTerms) {
+            let html = escapeHtml(text);
+            const phrases = [];
+
+            items.forEach(item => {
+                if (item.quote && (item.status === "Confirmed" || item.status === "Unclear")) {
+                    phrases.push({ text: item.quote, cls: item.status === "Confirmed" ? "hl-confirmed" : "hl-unclear" });
+                }
+            });
+            vagueTerms.forEach(term => {
+                phrases.push({ text: term, cls: "hl-unclear" });
+            });
+
+            // Longest first to avoid partial overlap issues
+            phrases.sort((a, b) => b.text.length - a.text.length);
+            const used = new Set();
+
+            phrases.forEach(p => {
+                const key = p.text.toLowerCase();
+                if (used.has(key)) return;
+                used.add(key);
+                const escaped = escapeHtml(p.text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                const regex = new RegExp(`(${escaped})`, "i");
+                html = html.replace(regex, `<span class="${p.cls}">$1</span>`);
+            });
+
+            return html;
+        }
+
+        async function analyzeRequest() {
+            const text = document.getElementById("requestInput").value.trim();
+            hideError();
+            if (!text) {
+                showError("Please paste a client project request before clicking Analyze.");
+                return;
+            }
+
+            const btn = document.getElementById("analyzeBtn");
+            btn.disabled = true;
+            btn.textContent = "Analyzing...";
+
+            try {
+                const res = await fetch("/api/analyze", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.detail || "Something went wrong while analyzing.");
+                }
+                currentData = data;
+                renderResults(data);
+            } catch (err) {
+                showError(err.message || "Network error. Please try again.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Analyze Request";
+            }
+        }
+
+        function renderResults(data) {
+            document.getElementById("emptyState").classList.add("hidden");
+            document.getElementById("traceSection").classList.remove("hidden");
+
+            // Highlighted original wording
+            document.getElementById("highlightedText").innerHTML =
+                buildHighlightedHtml(data.original_text, data.items, data.vague_terms);
+
+            const vagueEl = document.getElementById("vagueChips");
+            vagueEl.innerHTML = data.vague_terms.length
+                ? `<strong>Rule-flagged vague terms:</strong> ${data.vague_terms.map(escapeHtml).join(", ")}`
+                : "<strong>Rule-flagged vague terms:</strong> None detected";
+
+            // Stats
+            const counts = { Confirmed: 0, Unclear: 0, Missing: 0 };
+            data.items.forEach(i => { if (counts[i.status] !== undefined) counts[i.status]++; });
+            document.getElementById("statsBar").innerHTML = `
+        <span class="stat-pill">Confirmed: <strong>${counts.Confirmed}</strong></span>
+        <span class="stat-pill">Unclear: <strong>${counts.Unclear}</strong></span>
+        <span class="stat-pill">Missing: <strong>${counts.Missing}</strong></span>
+        <span class="stat-pill">Unverified AI Claims Blocked: <strong>${data.hallucinations_caught}</strong></span>
+      `;
+
+            // Editable items
+            const container = document.getElementById("itemsContainer");
+            container.innerHTML = "";
+            data.items.forEach((item, idx) => {
+                const div = document.createElement("div");
+                div.className = "item-row";
+                div.innerHTML = `
+          <div class="item-header">
+            <strong>${escapeHtml(item.category)}</strong>
+            <span class="badge ${item.status}">${item.status}</span>
+          </div>
+          <input class="editable-input" id="item-input-${idx}" value="${escapeHtml(item.detail)}" />
+          ${item.quote ? `<div class="quote-line">Quoted: "${escapeHtml(item.quote)}"</div>` : ""}
+        `;
+                container.appendChild(div);
+            });
+
+            // Checklist
+            const checklistText = data.deliverables_checklist.length
+                ? data.deliverables_checklist.map(c => `- [ ] ${c}`).join("\n")
+                : "- [ ] To be confirmed with client";
+            document.getElementById("checklistBox").value = checklistText;
+
+            // Questions
+            const qContainer = document.getElementById("questionsContainer");
+            qContainer.innerHTML = "";
+            if (!data.questions.length) {
+                qContainer.innerHTML = `<p class="helper">No clarifying questions needed — all details appear clear.</p>`;
+            } else {
+                data.questions.forEach((q, idx) => {
+                    const div = document.createElement("div");
+                    div.className = "item-row";
+                    div.innerHTML = `
+            <div class="item-header">
+              <strong>Question ${idx + 1}</strong>
+              <span class="badge ${q.priority}">${q.priority}</span>
+            </div>
+            <div>${escapeHtml(q.question)}</div>
+          `;
+                    qContainer.appendChild(div);
+                });
+            }
+
+            switchTab("brief");
+        }
+
+        function copyBrief() {
+            if (!currentData) return;
+            let out = "PROJECT BRIEF (Drafted with BriefReady)\n========================================\n\n";
+            currentData.items.forEach((item, idx) => {
+                const val = document.getElementById(`item-input-${idx}`).value.trim() || "To be confirmed";
+                out += `${item.category} [${item.status}]: ${val}\n`;
+                if (item.quote) out += `  (Source quote: "${item.quote}")\n`;
+            });
+            out += "\nCONFIRMED DELIVERABLES CHECKLIST\n----------------------------------------\n";
+            out += document.getElementById("checklistBox").value.trim() + "\n";
+            copyToClipboard(out);
+        }
+
+        function copyQuestions() {
+            if (!currentData) return;
+            let out = "Hi! Thanks for sharing the project details. Before we finalize the scope and timeline, could you please clarify a few quick points?\n\n";
+            currentData.questions.forEach((q, idx) => {
+                out += `${idx + 1}. [${q.priority}] ${q.question}\n`;
+            });
+            out += "\nOnce we confirm these, I'll send over the final plan. Thanks!";
+            copyToClipboard(out);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const t = document.getElementById("toast");
+                t.style.display = "block";
+                setTimeout(() => { t.style.display = "none"; }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>
